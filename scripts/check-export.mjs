@@ -5,7 +5,7 @@ import path from "node:path";
 const root = path.resolve("out");
 const prefix = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const posts = JSON.parse(readFileSync("content/posts/index.json", "utf8"));
-const routes = ["", "about", "projects", "gimps", "blog", "projects/sglang-fp8-kv-cache", "projects/sglang-swiglu-fp8", "projects/mersenne-cluster", "projects/orbit-simulator"];
+const routes = ["", "about", "projects", "gimps", "blog", "projects/sglang-fp8-kv-cache", "projects/sglang-swiglu-fp8", "projects/sglang-qwen3-qk-norm-rope", "projects/sglang-torchtpu-hicache-host-indices", "projects/mersenne-cluster", "projects/orbit-simulator"];
 for (const route of routes) assert.ok(existsSync(path.join(root, route, "index.html")), `Missing route: /${route}`);
 assert.ok(existsSync(path.join(root, ".nojekyll")), "Missing .nojekyll");
 for (const asset of ['index.html', 'app.js', 'api-client.js', 'config.js', 'styles.css', 'basemap.svg']) {

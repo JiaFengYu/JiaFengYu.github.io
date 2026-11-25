@@ -1,11 +1,38 @@
+type ContributionGroupId = "sglang" | "sglang-torchtpu";
+
+export interface ContributionGroup {
+  id: ContributionGroupId;
+  title: string;
+  summary: string;
+  category: string;
+  tags: string[];
+}
+
+export const contributionGroups: ContributionGroup[] = [
+  {
+    id: "sglang",
+    title: "SGLang",
+    summary: "GPU inference contributions spanning FP8 KV-cache writes, SwiGLU quantization, and Qwen3 attention kernels.",
+    category: "Open source · Merged contributions",
+    tags: ["GPU kernels", "FP8", "LLM inference"],
+  },
+  {
+    id: "sglang-torchtpu",
+    title: "SGLang-TorchTPU",
+    summary: "Incoming work on TPU inference, starting with host-side reload indices for HiCache and hybrid attention.",
+    category: "Open source · Incoming work",
+    tags: ["TPU", "HiCache", "Memory management"],
+  },
+];
+
 export interface Project {
   slug: string;
   title: string;
   summary: string;
   category: string;
   tags: string[];
-  featured?: boolean;
-  pullRequest?: { number: number; url: string };
+  contributionGroup?: ContributionGroupId;
+  pullRequest?: { number: number; url: string; status: "merged" | "open" | "draft" };
   details: { title: string; text: string }[];
   preview?: { src: string; alt: string; caption: string; width: number; height: number };
   demo?: { href: string; label: string };
@@ -18,9 +45,9 @@ export const projects: Project[] = [
     title: "FP8 KV-cache writes",
     summary: "Fusing quantization and writes for valid KV-cache prefixes in SGLang, with attention to storage dtypes and numerical parity.",
     category: "SGLang · Merged contribution",
-    pullRequest: { number: 40785, url: "https://github.com/sgl-project/sglang/pull/40785" },
+    contributionGroup: "sglang",
+    pullRequest: { number: 40785, url: "https://github.com/sgl-project/sglang/pull/40785", status: "merged" },
     tags: ["Triton", "FP8", "KV cache"],
-    featured: true,
     details: [
       { title: "The problem", text: "Quantizing key and value tensors before writing them to the cache can require separate operations and temporary results. Combining those steps creates an opportunity to reduce memory movement." },
       { title: "What I contributed", text: "A fused path that quantizes and writes only the valid prefix for each request. The surrounding integration has to preserve the distinction between the requested cache dtype and its physical storage, respect scale semantics, and keep the existing fallback available." },
@@ -33,15 +60,45 @@ export const projects: Project[] = [
     title: "Dense SwiGLU + FP8 fusion",
     summary: "Combining activation and block-FP8 quantization along the decode path, while keeping the consumer’s layout and scale requirements in view.",
     category: "SGLang · Merged contribution",
-    pullRequest: { number: 45219, url: "https://github.com/sgl-project/sglang/pull/45219" },
+    contributionGroup: "sglang",
+    pullRequest: { number: 45219, url: "https://github.com/sgl-project/sglang/pull/45219", status: "merged" },
     tags: ["CUDA", "SwiGLU", "DeepGEMM"],
-    featured: true,
     details: [
       { title: "The opportunity", text: "A dense MLP computes an activation before passing it to a down projection. When the matrix multiplication consumes block-FP8 activations, fusing activation and quantization can avoid materializing and rereading an intermediate tensor." },
       { title: "Integration matters", text: "My contribution includes the fused operation, the dispatch conditions, and focused correctness and benchmark coverage. The supported decode path has specific hardware, dtype, layout, and quantization requirements; other configurations retain the normal activation path." },
       { title: "How I evaluate it", text: "I separate kernel timing from the cost of dispatch and the surrounding MLP. A faster isolated operation is a useful signal, but a serving-performance claim requires measurements in the full inference path." },
     ],
     links: [{ label: "Read merged PR #45219", href: "https://github.com/sgl-project/sglang/pull/45219" }],
+  },
+  {
+    slug: "sglang-qwen3-qk-norm-rope",
+    title: "Fused QK-norm + RoPE for Qwen3 decode",
+    summary: "Reusing the fused QK-normalization and rotary-embedding kernel in Qwen3’s decode path, with explicit dispatch guards and a numerical compatibility mode.",
+    category: "SGLang · Merged contribution",
+    contributionGroup: "sglang",
+    pullRequest: { number: 46908, url: "https://github.com/sgl-project/sglang/pull/46908", status: "merged" },
+    tags: ["Triton", "Qwen3", "Decode"],
+    details: [
+      { title: "The opportunity", text: "Qwen3 normalizes its query and key tensors before applying rotary position embeddings. Reusing an existing fused kernel combines those steps on the supported decode path." },
+      { title: "What I contributed", text: "The integration enables fusion for supported CUDA BF16 decode configurations and adds a compatibility mode for the existing CUDA numerical behavior. Dispatch checks cover head size, rotary-embedding type, dtype, compilation settings, and deterministic inference, preserving the existing path for other configurations." },
+      { title: "Correctness and integration", text: "The merged change includes focused kernel and model tests for the fused operation and its dispatch conditions. The work connects kernel behavior to the model’s attention preparation rather than treating the kernel in isolation." },
+    ],
+    links: [{ label: "Read merged PR #46908", href: "https://github.com/sgl-project/sglang/pull/46908" }],
+  },
+  {
+    slug: "sglang-torchtpu-hicache-host-indices",
+    title: "Host-side HiCache reload indices",
+    summary: "Keeping full-attention and sliding-window reload indices on the CPU to avoid an unnecessary TPU upload and readback before DMA transfers.",
+    category: "SGLang-TorchTPU · Open PR",
+    contributionGroup: "sglang-torchtpu",
+    pullRequest: { number: 2435, url: "https://github.com/sgl-project/sglang-torchtpu/pull/2435", status: "open" },
+    tags: ["TPU", "HiCache", "Hybrid attention"],
+    details: [
+      { title: "The problem", text: "HiCache reload indices are constructed on the CPU, uploaded by the TPU allocator, and immediately read back by the DMA controller. Since DMA consumes host metadata, that round trip adds a synchronization point behind queued device work." },
+      { title: "The proposed change", text: "Keep reload indices on the host for full-attention and hybrid full/sliding-window attention pools, while preserving the ordinary allocator’s device-return contract. The change retains allocation rollback, free fences, and DMA completion checks; the KV-data transfer itself remains unchanged." },
+      { title: "Work in progress", text: "PR #2435 is open and has not merged. The proposed change includes host-index contract tests and native TPU reload checks. Its validation results, serving measurements, and remaining limitations are documented in the PR." },
+    ],
+    links: [{ label: "Follow open PR #2435", href: "https://github.com/sgl-project/sglang-torchtpu/pull/2435" }],
   },
   {
     slug: "mersenne-cluster",

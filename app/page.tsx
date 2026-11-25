@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Cpu } from "lucide-react";
-import ProjectCard from "../components/ProjectCard";
-import { projects } from "../lib/projects";
+import ContributionGroupCard from "../components/ContributionGroupCard";
+import { contributionGroups } from "../lib/projects";
 import { assetPath, site } from "../lib/site";
 import { getPosts } from "../lib/posts";
 import PostCard from "../components/PostCard";
@@ -35,7 +35,7 @@ export default function HomePage() {
       </section>
       <section aria-labelledby="selected-work">
         <div className="section-heading"><div><p className="eyebrow mb-2">Building & learning</p><h2 id="selected-work" className="text-3xl font-bold">Selected work</h2></div><Link href="/projects" className="text-indigo-200 hover:underline">All projects →</Link></div>
-        <div className="grid md:grid-cols-2 gap-6">{projects.filter(p => p.featured).map(project => <ProjectCard key={project.slug} project={project} />)}</div>
+        <div className="grid md:grid-cols-2 gap-6 items-start">{contributionGroups.map(group => <ContributionGroupCard key={group.id} group={group} />)}</div>
       </section>
       <section aria-labelledby="writing">
         <div className="section-heading"><div><p className="eyebrow mb-2">Notes from the work</p><h2 id="writing" className="text-3xl font-bold">Technical writing</h2></div><Link href="/blog" className="text-indigo-200 hover:underline">All writing →</Link></div>
