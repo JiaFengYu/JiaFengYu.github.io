@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { projects, type ContributionGroup } from "../lib/projects";
+import ContributionWriting from "./ContributionWriting";
 
 const statusLabels = { merged: "Merged", open: "Open", draft: "Draft" };
 
@@ -37,11 +38,13 @@ export default function ContributionGroupCard({ group }: { group: ContributionGr
                 <span className={`rounded-md border px-2 py-1 text-xs ${project.pullRequest.status === "merged" ? "border-emerald-200/30 bg-emerald-300/10 text-emerald-200" : "border-amber-200/30 bg-amber-300/10 text-amber-100"}`}>
                   {statusLabels[project.pullRequest.status]}
                 </span>
-                <a href={project.pullRequest.url} className="inline-flex items-center gap-1 text-indigo-200 hover:underline">
-                  PR #{project.pullRequest.number} <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
+                {project.links.map(link => (
+                  <a key={link.href} href={link.href} className="inline-flex items-center gap-1 text-indigo-200 hover:underline">
+                    {link.href === project.pullRequest?.url ? `PR #${project.pullRequest.number}` : link.label} <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                ))}
               </>}
-              <Link href={`/projects/${project.slug}`} className="text-indigo-200 hover:underline" aria-label={`Read more about ${project.title}`}>Read more →</Link>
+              {project.pullRequest?.status === "merged" && <ContributionWriting contributionSlug={project.slug} />}
             </div>
           </li>
         ))}

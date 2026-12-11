@@ -9,6 +9,7 @@
   },
   {
     "slug": "fp8-kv-cache-lessons",
+    "contributionSlug": "sglang-fp8-kv-cache",
     "title": "SGLang PR#1: Fusing FP8 KV Cache Quantization for Prefill",
     "titleLink": {
       "label": "SGLang PR#1",
@@ -21,9 +22,14 @@
   },
   {
     "slug": "swiglu-fusion-beyond-the-kernel",
-    "title": "SwiGLU fusion: beyond the kernel",
-    "description": "An outline about activation fusion, scale layouts, and measuring the inference path that actually matters.",
-    "tags": ["SGLang", "CUDA", "Performance"],
+    "contributionSlug": "sglang-swiglu-fp8",
+    "title": "SGLang PR#2: Fusing Dense SwiGLU with FP8 Quantization for Decode",
+    "titleLink": {
+      "label": "SGLang PR#2",
+      "href": "https://github.com/sgl-project/sglang/pull/45219"
+    },
+    "description": "How dense SwiGLU fusion preserves activation rounding, produces packed FP8 scales for DeepGEMM, and fits into the decode path.",
+    "tags": ["SGLang", "CUDA", "SwiGLU", "FP8", "DeepGEMM"],
     "status": "draft",
     "date": null
   }

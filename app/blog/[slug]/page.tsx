@@ -43,7 +43,10 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
       <ArticleBody html={post.html} introHtml={post.introHtml}>
         {post.headings.length > 0 && <aside aria-label="In this article" className="surface p-6 mb-10"><h2 className="font-semibold mb-3">In this article</h2><ul className="space-y-2">{post.headings.map(heading => <li key={heading.id} className={heading.level === 4 ? "pl-8" : heading.level === 3 ? "pl-4" : ""}><a href={`#${heading.id}`} className="text-indigo-200 hover:underline">{heading.title}</a></li>)}</ul></aside>}
       </ArticleBody>
-      <div className="border-t border-indigo-300/20 mt-12 pt-8"><Link href="/blog" className="text-indigo-200 hover:underline">← Back to writing</Link></div>
+      <div className="border-t border-indigo-300/20 mt-12 pt-8 flex flex-wrap justify-between gap-4">
+        <Link href="/blog" className="text-indigo-200 hover:underline">← Back to writing</Link>
+        {post.contributionSlug && <Link href={`/projects/${post.contributionSlug}/`} className="text-indigo-200 hover:underline">View contribution →</Link>}
+      </div>
     </article>
   );
 }

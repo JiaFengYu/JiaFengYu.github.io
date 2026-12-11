@@ -8,6 +8,7 @@ import { assetPath } from "./site";
 
 export interface PostMetadata {
   slug: string;
+  contributionSlug?: string;
   title: string;
   titleLink?: { label: string; href: string };
   description: string;
@@ -36,6 +37,10 @@ function localImageDimensions(src: string) {
 }
 
 // Metadata-only consumers don't need to read or render article bodies.
+export function getPublishedContributionPost(contributionSlug: string) {
+  return entries.find(entry => entry.status === "published" && entry.contributionSlug === contributionSlug);
+}
+
 export function getPostIndex(): PostMetadata[] {
   const seen = new Set<string>();
   return entries.map(entry => {
